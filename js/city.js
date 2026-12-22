@@ -174,7 +174,7 @@
   const pano = document.getElementById('pano');
   if (!pano) return;
   const strip = pano.parentElement, links = [...strip.querySelectorAll('.places button')];
-  let W = 720, S = 2, base, world, spot = -1;
+  let W = 720, S = 2, wide = 0, base, world, spot = -1;
   const seen = [1, 1, 1, 1], mid = i => Math.round(W * (i + 0.5) / 4);
 
   function ground() {
@@ -192,7 +192,7 @@
     });
   }
   function size() {
-    const vw = document.documentElement.clientWidth, narrow = vw < 900, s = vw > 2300 ? 3 : 2;
+    const vw = document.documentElement.clientWidth, narrow = vw < 900, s = vw > 2300 ? 3 : 2; if (vw === wide) return; wide = vw;
     S = s; pet.style.width = 44 * s + 'px'; pet.style.height = 36 * s + 'px';
     W = narrow ? 720 : Math.ceil(vw / s);
     pano.style.width = W * s + 'px'; pano.style.height = H * s + 'px'; strip.style.width = (narrow ? W * s : vw) + 'px'; strip.style.setProperty('--h', H * s + 'px');
@@ -275,8 +275,7 @@
     for (let i = 0; i < 5; i++) gull(world, Math.round(mid(3) + 10 + Math.sin(t * 0.26 + i * 2) * 40 + i * 7), Math.round(66 + i * 6 + Math.cos(t * 0.4 + i) * 4), Math.floor(t * 3 + i) % 2);
   }
 
-  size();
-  addEventListener('resize', size);
+  PX.fit(pano, size);
   links.forEach((a, i) => {
     a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spot = i; }); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) spot = i; });
     a.addEventListener('pointerleave', () => { spot = -1; }); a.addEventListener('blur', () => { spot = -1; });

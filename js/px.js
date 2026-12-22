@@ -192,14 +192,45 @@
   const play = on => { state.on = on; try { localStorage.setItem('paused', on ? '0' : '1'); } catch (e) { /* storage is blocked */ } wake(); };
   ['pointermove', 'pointerdown', 'focusin', 'focusout', 'keydown', 'scroll', 'resize'].forEach(e => addEventListener(e, () => { if (!state.on) wake(); }, { passive: true, capture: true }));
 
+  const close = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight + 160 && r.bottom > -160; };
+
   /* run fn(seconds) fps times a second. Returns the job, so a scene can change its own gap for a while.
      30, 20 and 15 fit a 60 Hz screen, so the steps stay even */
   function loop(el, fps, fn) {
-    const r = el.getBoundingClientRect(), j = { fn, gap: 1000 / fps, last: -1e9, seen: r.top < innerHeight + 200 && r.bottom > -200 };
+    const j = { el, fn, gap: 1000 / fps, last: -1e9, seen: close(el) };
     jobs.push(j);
     new IntersectionObserver(e => { j.seen = e[e.length - 1].isIntersecting; if (j.seen) wake(); }, { rootMargin: '160px' }).observe(el);
     wake(); return j;
   }
 
-  window.PX = { Buf, pack, bayer, rng, hash, noise, mix, loop, clock, play, get playing() { return state.on; } };
+  /* fn fits a drawing to the window: now, after every change of the window, and when its page comes back.
+     It should do nothing when the size is still the same, because phones report a change while scrolling.
+     fn(true) means that the page was just put in place. */
+  const fits = [];
+  function fit(el, fn) { fits.push({ el, fn }); fn(true); }
+  let late = 0;
+  addEventListener('resize', () => { clearTimeout(late); late = setTimeout(() => fits.forEach(f => { if (f.el.isConnected) f.fn(false); }), 80); });
+
+  /* long work in steps (a generator). At once when its page is open. Out of sight it takes a short break
+     after every step, so the open page keeps moving. */
+  let rest = Promise.resolve();
+  function steps(el, work) {
+    el.work = work; const more = () => el.work === work && !work.next().done;
+    if (!el.closest('.ahead')) { while (more()); return; }
+    rest = (async () => { while (el.closest('.ahead') && more()) await new Promise(ok => setTimeout(ok, 24)); })();
+  }
+
+  /* a page was put in place: fit and draw its scenes before the visitor sees it.
+     With ahead it is still out of sight, so it gets one picture and does not start to move. */
+  function show(root, ahead) {
+    fits.forEach(f => { if (root.contains(f.el)) f.fn(true); });
+    for (const j of jobs) {
+      const mine = root.contains(j.el), on = mine && close(j.el);
+      if (!ahead) j.seen = on;
+      if (mine && (ahead || on)) { j.fn(state.t / 1000); j.last = performance.now(); }
+    }
+    if (!ahead) wake();
+  }
+
+  window.PX = { Buf, pack, bayer, rng, hash, noise, mix, loop, fit, steps, show, clock, play, get rest() { return rest; }, get playing() { return state.on; } };
 })();

@@ -50,15 +50,15 @@
     linkedin: ['.bBBBBBBBBBBB.', 'bBBBBBBBBBBBBB', 'BBBooBBBBBBBBB', 'BBBooBBBBBBBBB', 'BBBBBBBBBBBBBB', 'BBBooBooBooBBB', 'BBBooBooooooBB', 'BBBooBooBBooBB', 'BBBooBooBBooBB', 'BBBooBooBBooBB', 'BBBooBooBBooBB', 'BBBBBBBBBBBBBB', 'BBBBBBBBBBBBBn', '.BBBBBBBBBBnn.'],
     scholar: ['..............', '......bb......', '....bbBBBB....', '..bbBBBBBBBB..', 'bbBBBBBBBBBBBB', '..BBBBBBBBBB.g', '...nBBBBBBn..g', '...nnBBBBnn..g', '...BnnBBnnn..g', '...BBnnnnnn.gg', '...BBBnnnnn.gg', '....BBnnnn....', '..............', '..............']
   };
-  document.querySelectorAll('canvas[data-icon]').forEach(c => { const k = c.dataset.icon, b = new Buf(LOGO[k] ? 14 : N, LOGO[k] ? 14 : N); if (LOGO[k]) b.sprite(LOGO[k], PAL); else ICON[k](b); b.to(c, true); });
+  const icons = root => root.querySelectorAll('canvas[data-icon]').forEach(c => { const k = c.dataset.icon, b = new Buf(LOGO[k] ? 14 : N, LOGO[k] ? 14 : N); if (LOGO[k]) b.sprite(LOGO[k], PAL); else ICON[k](b); b.to(c, true); });
 
-  /* browsers that can do it get the next page ready while the pointer is on its tab */
-  if (/^http/.test(location.protocol) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
-    const r = document.createElement('script'); r.type = 'speculationrules';
-    r.textContent = JSON.stringify({ prerender: [{ where: { selector_matches: '.tabs a:not([aria-current])' }, eagerness: 'moderate' }] }); document.head.append(r);
+  const say = () => document.querySelectorAll('.pause').forEach(p => { p.textContent = PX.playing ? 'Pause animations' : 'Play animations'; });
+  /* draws the icons of a page and adds its pause button */
+  function dress(root) {
+    icons(root);
+    const p = document.createElement('button'); p.type = 'button'; p.className = 'pause'; p.addEventListener('click', () => { PX.play(!PX.playing); say(); });
+    p.textContent = PX.playing ? 'Pause animations' : 'Play animations'; (root.querySelector('.foot') || root.querySelector('main')).append(p);
   }
-
-  const p = document.createElement('button'), say = () => { p.textContent = PX.playing ? 'Pause animations' : 'Play animations'; };
-  p.type = 'button'; p.className = 'pause'; say(); p.addEventListener('click', () => { PX.play(!PX.playing); say(); });
-  (document.querySelector('.foot') || document.querySelector('main')).append(p);
+  dress(document);
+  window.TABS = { dress, say };
 })();

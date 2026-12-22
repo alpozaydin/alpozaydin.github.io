@@ -92,7 +92,7 @@
     const s = SCENE[c.dataset.scene]; let W = 0, ground, b;
     const draw = t => { b.copy(ground); s.live(b, W, Math.round(W / 2), t); b.to(c); };
     const size = () => { const px = c.parentElement.clientWidth, k = px > 500 ? 4 : 3, w = Math.ceil(px / k); if (w === W) return; W = w; ground = new Buf(W, H); b = new Buf(W, H); s.still(ground, W, Math.round(W / 2)); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; draw(4); };
-    size(); addEventListener('resize', size);
+    PX.fit(c, size);
     loop(c, 20, draw);
   });
 })();

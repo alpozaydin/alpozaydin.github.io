@@ -51,7 +51,7 @@
     const d = HILL[c.dataset.peak], cell = CELL[i] = { w: 0 }; let W = 0, still0, b;
     const size = () => { const px = c.parentElement.clientWidth, s = px < 380 ? 2 : 3, w = Math.ceil(px / s); if (w === W) return; W = cell.w = w; still0 = base(W, d); b = new Buf(W, H); c.style.width = W * s + 'px'; c.style.height = H * s + 'px'; draw(4); };
     const draw = t => { b.copy(still0); live(b, W, d, t, i); b.to(c); };
-    size(); addEventListener('resize', size);
+    PX.fit(c, size);
     loop(c, 20, draw);
   });
 })();
