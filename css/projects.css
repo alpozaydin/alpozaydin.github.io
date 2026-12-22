@@ -1,0 +1,19 @@
+/* One room. Every object in it is a project. */
+:root{--ink:#4a3658;--accent:#80509c;--soft:#6f5c78;--w:864px}
+body{font-family:"Bricolage",sans-serif;font-size:18px;line-height:1.5}
+main{display:grid;grid-template-columns:var(--w) minmax(0,1fr);gap:clamp(24px,3vw,56px);padding:32px var(--pad) 48px;max-width:1700px;margin:0 auto;align-items:start}
+h1{font-size:clamp(44px,5vw,72px);line-height:1;font-weight:700;letter-spacing:-.035em}
+.look h1{margin-bottom:20px}
+#room{width:var(--w);max-width:100%;height:auto;aspect-ratio:216/148;border-radius:18px;background:#f7ebe2}
+.list{display:grid;gap:10px;margin:0 -16px}
+.list article{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;padding:16px;border-radius:18px;transition:background-color .2s}
+.list article.on{background:var(--card)}
+.list canvas{width:88px;height:88px;background:#f7ebe2;border-radius:14px}
+h2{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.list p{margin-top:5px}
+.links a{margin-right:16px;font-weight:600;text-decoration-color:#b98fc0;text-decoration-thickness:2px}
+.links a:hover{text-decoration-color:currentColor}
+@media (min-width:1800px){:root{--w:1080px}}
+@media (max-width:1400px){:root{--w:648px}}
+@media (max-width:1140px){:root{--w:648px}main{grid-template-columns:minmax(0,1fr);justify-items:center}.list{max-width:680px}}
+@media (max-width:500px){.list article{grid-template-columns:66px minmax(0,1fr);gap:14px;padding:12px 16px}.list canvas{width:66px;height:66px}}

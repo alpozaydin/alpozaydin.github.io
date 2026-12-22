@@ -1,0 +1,40 @@
+/* A paper map that stays, and cards that travel over it. */
+:root{--accent:#a83e34;--a:#eeb58b;--h:#a9c3d0;--c:#bccb8c;--i:#e29c8c;--r:#c9b3d3}
+body{font-family:"Averia",serif;font-size:19.5px;line-height:1.5;color:var(--brown)}
+li.a,li.next{--k:var(--a);--t:#92481c}li.h{--k:var(--h);--t:#33607a}li.c{--k:var(--c);--t:#55691c}li.i{--k:var(--i);--t:#a0402f}li.r{--k:var(--r);--t:#704d86}
+.trip{position:relative}
+#map{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));overflow:hidden;background:#c3d9d0}
+#atlas{position:absolute;left:0;top:0}
+#map span,#map a{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}
+#map i{display:block;transform:translate(-50%,-50%);font-style:italic;font-size:19px;letter-spacing:.06em;color:#4d7775}
+#map a{text-decoration:none;font-size:20px}
+#map b{display:block;transform:translate(-50%,8px);background:var(--card);border-radius:6px;padding:5px 9px 6px;font-weight:400;transition:background-color .3s}
+#map a.on b,#map a:hover b{background:#4b382b;color:#fffaee}
+#map a[data-city=istanbul] b{transform:translate(-72%,8px)}#map a[data-city=ankara] b{transform:translate(-22%,8px)}
+#map .boston{left:14px;top:60%;opacity:0;transition:opacity .4s;background:#704d86;color:#fff;border-radius:6px;padding:7px 11px 8px;margin-top:14px}
+#map.boston .boston{opacity:1}
+.col{position:relative;width:min(452px,38vw);margin:calc(-100svh + var(--bar)) var(--pad) 0 auto;padding:5vh 0 26vh}
+.col header,.stops li{background:var(--card);border-radius:14px;padding:24px 28px 26px;box-shadow:0 0 0 2px var(--line)}
+.col header{margin-bottom:7vh}
+h1{font-size:clamp(42px,3.8vw,58px);line-height:1;font-weight:400;letter-spacing:-.02em;margin-bottom:12px}
+.stops{list-style:none}
+.stops li{margin-bottom:20vh;scroll-margin-top:26vh;overflow:hidden;transition:box-shadow .3s}
+.stops li.far{margin-bottom:62vh}
+.stops li:last-child{margin-bottom:0}
+.stops li.on{box-shadow:0 0 0 3px var(--t)}
+.when{display:inline-block;background:var(--k);border-radius:6px;padding:3px 10px 4px;line-height:1.3;font-size:18px}
+h2{font-size:29px;line-height:1.12;font-weight:400;margin:12px 0 8px}
+.stops p a{color:var(--t);text-decoration-thickness:2px}
+@media (max-width:1100px){.col{width:44vw}}
+/* a small map names only the city you are in */
+#map.tight i{display:none}
+#map.tight a{opacity:0;transition:opacity .3s}#map.tight a.on,#map.tight a:focus-visible{opacity:1}
+#map.tight a:nth-of-type(n) b{transform:translate(-50%,6px);font-size:18px}
+@media (max-width:860px) and (min-height:481px),(max-width:640px){
+  #map{height:44svh;z-index:2;border-bottom:2px solid var(--line)}
+  .col{width:auto;margin:0 var(--pad);padding:20px 0 30vh}
+  .col header,.stops li{padding:18px 20px 20px}
+  .col header{margin-bottom:22px}
+  .stops li{margin-bottom:9vh;scroll-margin-top:calc(44svh + 18px)}
+  .stops li.far{margin-bottom:34vh}
+}

@@ -1,0 +1,57 @@
+/* Home: photo, a few words, and four pixel cities. */
+:root{--ink:#4b382b;--soft:#7a6552;--accent:#b5573f}
+body{min-height:100svh;color:var(--ink)}
+.photo{object-fit:cover;display:block}
+.out{display:flex;flex-wrap:wrap;gap:4px 22px}
+.out canvas{width:28px;height:28px;flex:none}
+.out a{display:flex;align-items:center;gap:9px;padding:6px 0;text-decoration-color:#cdb183;text-decoration-thickness:1.5px}
+.out a:hover{text-decoration-color:currentColor}
+
+.city{font-family:"Gabarito",sans-serif;font-size:20px;line-height:1.45;}
+
+main{position:relative;display:flex;flex-direction:column;min-height:calc(100svh - var(--bar))}
+.hello{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(24px,3.4vw,48px);padding:28px var(--pad)}
+.hello>div{max-width:34em}
+.hello p{max-width:31em}
+.hello .out{max-width:none}
+.city .photo{width:clamp(130px,13vw,184px);height:auto;aspect-ratio:4/5;border-radius:16px}
+.city h1{font-size:clamp(42px,5vw,72px);line-height:1;font-weight:600;letter-spacing:-.02em;margin-bottom:14px}
+.city .out{margin-top:12px;font-size:18px}
+
+/* a small rally next to the last sentence */
+.tennis{display:flex;align-items:center;gap:8px}
+.tennis canvas{width:124px;height:42px;flex:none;margin-top:-1px}
+
+/* the four cities */
+.shore{overflow:hidden;scrollbar-width:none}
+.shore::-webkit-scrollbar{display:none}
+.strip{position:relative}
+.strip canvas{position:absolute;left:0;top:0;max-width:none}
+.places{position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(transparent var(--h,344px),var(--card) 0)}
+.places button{display:block;border:0;background:none;text-align:center;padding:calc(var(--h,344px) + 12px) 8px 18px;line-height:1.25}
+.places b{display:block;font-size:26px;font-weight:600;letter-spacing:-.01em}
+.places span{color:var(--soft);font-size:17px}
+.places button:hover b,.places button:focus-visible b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--d)}
+.places button:focus-visible{outline-offset:-6px}
+#pet{position:absolute;left:0;top:0;z-index:2;border:0;background:none;padding:0;border-radius:12px}
+.city .pause{position:absolute;right:var(--pad);top:12px;font-size:16px;color:var(--soft)}
+.p1{--d:#e39a6b}.p2{--d:#7fa3b8}.p3{--d:#94b46d}.p4{--d:#d9776f}
+
+@media (max-width:899px){
+  .shore{overflow-x:auto;scroll-snap-type:x proximity}
+  .places button{scroll-snap-align:center}
+}
+@media (max-width:760px){
+  .hello{flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;padding-top:20px}
+  .city{font-size:19px}
+  .city .photo{width:104px}
+  .city h1{font-size:42px;margin-bottom:10px}
+  .city .out{font-size:17px;gap:0 18px}
+}
+/* a phone held sideways */
+@media (max-height:480px) and (min-width:560px){
+  .hello{padding:14px var(--pad)}
+  .city .photo{width:110px}
+  .city h1{font-size:34px;margin-bottom:4px}
+  .hello p{font-size:17px;line-height:1.4}
+}
