@@ -79,6 +79,8 @@
   const shell = (p, x, y, r) => { for (let i = -r; i < r; i++) { const h = Math.round(Math.sqrt(r * r - i * i) * 0.8), z = Math.abs(i % 4) < 2 ? 2 : 0; p.rect(x + i, y - r * 0.8 - z, 1, h + z, i < -1 ? '#ffffff' : i > r * 0.4 ? '#ecdcc4' : '#fffaf0'); } return p; };
   /* the capybara. Faces right on a 44 x 34 sheet with the ground at y = 32 */
   const FUR = ['#dcae80', '#c28c5e', '#a06f49', '#7c5039'];
+  const SKIN = { F: FUR[1], L: FUR[0], p: '#eab09a', d: '#a9614c' }, EAR = ['.LFF.', 'LFpFF', 'LpddF', 'FpddF', 'FFdFF', 'FFFFF', '.FFFF'];
+  const PEEL = { h: '#ffd27a', o: '#fb9a2c', d: '#e87a17', s: '#c95f12', b: '#6b4526', g: '#6fae4e', G: '#4c8a3a' }, ORANGE = ['...bgg.', '...bGGg', '.ooooo.', 'ohhoood', 'ohhoood', 'ooooodd', 'oooodds', '.oddss.'];
   function capy(o = {}) {
     const b = new Buf(44, 34), ph = o.ph || 0, low = o.mode === 'loaf' || o.mode === 'sleep', dy = low ? 5 : o.mode === 'walk' ? Math.round(Math.abs(Math.sin(ph)) * 0.8) * -1 : 0;
     const leg = (x, k, c) => { const s = o.mode === 'walk' ? Math.sin(ph + k) * 2.4 : 0, up = o.mode === 'walk' ? Math.max(0, Math.cos(ph + k)) * 1.8 : 0; b.rect(x + s, 24, 4, 8 - up, c).rect(x + s, 31 - up, 5, 1, FUR[3]); };
@@ -89,11 +91,15 @@
     [[9, 19], [14, 21], [19, 18], [12, 23], [22, 22], [6, 21]].forEach(([x, y]) => b.rect(x, y + dy, 2, 1, FUR[2]));
     if (!low) { leg(8, 0, FUR[1]); leg(21, 3.1, FUR[1]); } else b.rect(24, 30, 8, 2, FUR[2]).rect(8, 30, 6, 2, FUR[2]);
     if (o.scarf) b.rect(22, 18 + dy, 7, 5, '#d9685c').rect(22, 20 + dy, 7, 1, '#f3d9b8').rect(21, 22 + dy, 4, 6, '#d9685c').rect(21, 25 + dy, 4, 1, '#f3d9b8');
-    b.ell(26.5, 7.6 + dy, 2.2, 2.6, FUR[2]).set(26, 7 + dy, '#e6a58c');
+    b.sprite(EAR, SKIN, 23, 4 + dy);
     b.ell(31, 13.6 + dy, 7.4, 6.4, FUR[1]).ell(36, 14.6 + dy, 5.6, 5, FUR[1]).ell(31, 10 + dy, 5.5, 2.4, FUR[0]);
     b.fill((x, y) => (b.get(x, y) >>> 24 && x > 38 && y < 17 + dy ? FUR[3] : null)); b.rect(36, 17 + dy, 4, 1, FUR[3]).rect(30, 15 + dy, 2, 1, '#e39a7d');
     if (o.mode === 'sleep' || o.blink) b.rect(31, 12 + dy, 3, 1, '#4a2d24'); else b.rect(32, 10 + dy, 2, 3, '#4a2d24').set(32, 10 + dy, '#fff6e2');
-    if (o.fruit) b.disc(30.5, 4.6 + dy, 3.2, '#f2a24c').set(29, 3 + dy, '#ffd08a').rect(31, 1 + dy, 3, 1, '#7fa968');
+    if (o.fruit) {
+      /* an orange with a stem and a leaf. Where it touches the head and the ear it has its own dark edge */
+      const y = Math.max(0, dy); [[29, 3, 1, 4], [30, 7, 1, 1], [36, 7, 1, 1], [37, 3, 1, 4], [31, 8, 5, 1]].forEach(([l, t, w, h]) => { for (let j = t; j < t + h; j++) for (let i = l; i < l + w; i++) if (b.get(i, j + y) >>> 24) b.set(i, j + y, '#94592f'); });
+      b.sprite(ORANGE, PEEL, 30, y);
+    }
     if (o.mode === 'swim') for (let y = 21; y < 34; y++) b.d.fill(0, y * 44, y * 44 + 44);
     b.outline('#5b3a2c');
     return o.left ? b.flip() : b;
