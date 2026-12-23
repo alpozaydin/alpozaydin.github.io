@@ -20,12 +20,24 @@
   /* the dragon from the story, with a new rider */
   function dragon(t, left) {
     const B = ['#f0a184', '#dd7b69', '#b4585a'], flap = Math.sin(t * 6), Q = []; for (let i = 0; i <= 24; i++) Q.push([5 + i * 2.3, 40 + Math.sin(i * 0.46 - t * 3) * (4.4 - i * 0.1), i < 9 ? 0.9 + i * 0.5 : i < 17 ? 5.2 : 5.2 - (i - 17) * 0.24]);
-    const wing = (p, x, y, c) => { const tx = x - 17, ty = y - 5 - flap * 13; for (let i = 0; i <= 26; i++) { const k = i / 26, ax = x + (tx - x) * k, ay = y + (ty - y) * k; p.line(ax, ay, ax - 3, ay + (1 - k) * 11 + 4, i % 7 < 2 ? c[2] : k < 0.5 ? c[1] : c[0], 2); } };
+    /* a wing with an arm, three fingers and skin between them. x, y is the shoulder, c is the skin (light, middle, dark) and the bones.
+       Every corner has a place for the raised and for the lowered wing, and moves between the two */
+    const wing = (p, x, y, c) => {
+      const k = (1 - flap) / 2, at = (a, b, q, w) => [x + a + (q - a) * k, y + b + (w - b) * k], arm = at(-3, -15, -5, -1), tips = [at(-15, -26, -18, 3), at(-26, -16, -28, 12), at(-22, -4, -20, 20)], end = at(-9, 4, -7, 7);
+      /* the edge is pulled in between two fingers */
+      const pull = (a, b) => [(a[0] + b[0]) / 2 * 0.68 + arm[0] * 0.32, (a[1] + b[1]) / 2 * 0.68 + arm[1] * 0.32], edge = [[x + 1, y], arm, tips[0], pull(tips[0], tips[1]), tips[1], pull(tips[1], tips[2]), tips[2], pull(tips[2], end), end];
+      /* row by row: where the edge crosses the row, and the skin between two crossings */
+      for (let Y = Math.floor(Math.min(...edge.map(e => e[1]))), low = Math.max(...edge.map(e => e[1])); Y < low; Y++) {
+        const hit = [], m = Y + 0.5; for (let i = 0; i < edge.length; i++) { const a = edge[i], b = edge[(i + 1) % edge.length]; if ((a[1] > m) !== (b[1] > m)) hit.push(a[0] + (b[0] - a[0]) * (m - a[1]) / (b[1] - a[1])); }
+        hit.sort((a, b) => a - b); for (let n = 0; n + 1 < hit.length; n += 2) for (let X = Math.ceil(hit[n] - 0.5); X + 0.5 < hit[n + 1]; X++) { const u = X - arm[0], v = Y - arm[1], d = u * u + v * v; p.set(X, Y, d < 64 ? c[0] : d < 225 ? c[1] : c[2]); }
+      }
+      tips.forEach(t => p.line(arm[0], arm[1], t[0], t[1], c[3])); p.line(x, y, arm[0], arm[1], c[3], 2.4).line(arm[0], arm[1], tips[0][0], tips[0][1], c[3], 1.8);
+    };
     const [hx, hy] = Q[24], b = sheet(84, 62, '#5c3a4a', p => {
-      wing(p, 37, 37, ['#c9a5cc', '#b48bbb', '#8d6799']); Q.forEach(([x, y, r], i) => { if (i % 3 === 0 && i > 2) p.rect(x - 1, y - r - 2, 2, 3, '#f3cc73'); }); Q.forEach(([x, y, r]) => p.disc(x, y, r, B[1])); Q.forEach(([x, y, r]) => p.ell(x, y + r * 0.45, r * 0.8, r * 0.5, '#f7dba6').ell(x, y - r * 0.5, r * 0.7, r * 0.34, B[0]));
+      wing(p, 42, 34, ['#e9b46f', '#dd9f5c', '#cb8a4d', '#a9504f']); Q.forEach(([x, y, r], i) => { if (i % 3 === 0 && i > 2) p.rect(x - 1, y - r - 2, 2, 3, '#f3cc73'); }); Q.forEach(([x, y, r]) => p.disc(x, y, r, B[1])); Q.forEach(([x, y, r]) => p.ell(x, y + r * 0.45, r * 0.8, r * 0.5, '#f7dba6').ell(x, y - r * 0.5, r * 0.7, r * 0.34, B[0]));
       p.line(Q[22][0], Q[22][1], hx + 4, hy - 7, B[1], 7).ell(hx + 6, hy - 9, 6.5, 5, B[1]).ell(hx + 12, hy - 7, 5, 3.4, B[1]).ell(hx + 5, hy - 11, 4.4, 2, B[0]).ell(hx + 11, hy - 5.4, 4.4, 1.5, '#f7dba6').rect(hx + 6, hy - 11, 3, 3, '#fff6e2').rect(hx + 7, hy - 11, 1, 3, '#4a2d24').line(hx + 2, hy - 13, hx - 2, hy - 18, '#f3cc73', 2).line(hx + 5, hy - 14, hx + 3, hy - 19, '#f3cc73', 2);
     });
-    b.blit(mini({ walk: 0 }), 29, Q[17][1] - 21); b.blit(sheet(84, 62, '#5c3a4a', p => wing(p, 40, 40, ['#e3c6e4', '#caa3cf', '#9d76aa'])), 0, 0);
+    b.blit(mini({ walk: 0 }), 29, Q[17][1] - 21); b.blit(sheet(84, 62, '#5c3a4a', p => wing(p, 36, 38, ['#fbdc9a', '#f6c67c', '#eaae62', '#c0605a'])), 0, 0);
     return img(left ? b.flip() : b);
   }
   const DR = [[], []], pose = (l, i) => DR[l][i] || (DR[l][i] = dragon(i / 12 * Math.PI * 2 / 3, !!l));
